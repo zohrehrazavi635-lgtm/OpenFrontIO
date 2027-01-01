@@ -5,6 +5,8 @@ the browser-side `LocalServer` simulation instead of joining a public game
 server. The local game bundle and stock map assets are served from the local
 checkout.
 
+On touch-first phone layouts, the WebGL map renderer automatically caps its backing-store pixel ratio at 1.25 (desktop remains capped at 2). This reduces GPU pixel work and memory bandwidth on phones while keeping the same game simulation and controls.
+
 The first repository/dependency setup and build can require internet access.
 After that, the stock-map single-player game is designed to run without a
 public OpenFront connection. Account features, published custom maps, saved
