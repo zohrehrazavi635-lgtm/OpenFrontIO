@@ -89,7 +89,7 @@ This will:
 
 ### Android phones on the same Wi-Fi network
 
-For a two-phone local-network development session, see [Android LAN setup](docs/Android-LAN.md). The computer runs the local development server and both phones connect to it over Wi-Fi.
+For two phones connecting over Wi-Fi, see [Android LAN setup](docs/Android-LAN.md). To run the server directly on one Android phone (experimental), see [Android phone-hosted LAN mode](docs/Android-Phone-Host.md).
 
 ### Client Only
 
