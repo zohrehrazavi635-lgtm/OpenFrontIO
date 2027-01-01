@@ -13,6 +13,16 @@ public OpenFront connection. Account features, published custom maps, saved
 games stored in the cloud, purchases, and public matchmaking are not part of
 offline play.
 
+## Download a prebuilt web version
+
+The `Build offline web version` workflow creates an `openfront-offline-web.zip`
+artifact containing `index.html` and the files it needs. Open the repository's
+Actions tab, select **Build offline web version**, run the workflow, then
+ download the artifact from the completed run. Extract the ZIP and serve the
+folder with a local static web server. The HTML is not a standalone one-file
+bundle: the game uses separate JavaScript, map, image, and other asset files.
+The build is a local-play web client; it does not package an Android APK.
+
 ## PC
 
 Install the repository and dependencies once, then run:
