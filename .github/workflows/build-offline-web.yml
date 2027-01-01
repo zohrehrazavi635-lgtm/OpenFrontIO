@@ -1,0 +1,48 @@
+name: Build offline web version
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - mobile-lan-mode
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+          cache: npm
+
+      - name: Set up npm
+        run: npm install --global --ignore-scripts npm@12.1.0
+
+      - name: Install locked dependencies
+        run: npm run inst
+
+      - name: Build offline development client
+        env:
+          SKIP_BROWSER_OPEN: "true"
+        run: npm run build-dev
+
+      - name: Package web build
+        run: |
+          test -s static/index.html
+          cd static
+          zip -qr ../openfront-offline-web.zip .
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: openfront-offline-web
+          path: openfront-offline-web.zip
+          if-no-files-found: error
+          retention-days: 14
