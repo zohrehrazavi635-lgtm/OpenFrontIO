@@ -47,5 +47,3 @@ jobs:
           path: openfront-single.html
           if-no-files-found: error
           retention-days: 14
-          if-no-files-found: error
-          retention-days: 14
