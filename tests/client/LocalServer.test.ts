@@ -17,10 +17,12 @@ vi.mock("src/client/ClientEnv", () => ({
   ClientEnv: {
     turnIntervalMs: vi.fn(() => 100),
     gitCommit: vi.fn(() => "DEV"),
+    env: vi.fn(() => "prod"),
   },
 }));
 
 import { LocalServer } from "../../src/client/LocalServer";
+import { ClientEnv } from "../../src/client/ClientEnv";
 
 // jsdom doesn't provide CompressionStream; use Node's implementation.
 if (typeof globalThis.CompressionStream === "undefined") {
@@ -175,6 +177,18 @@ describe("LocalServer archiving", () => {
     const [, init] = fetchMock.mock.calls[0];
     expect(init.keepalive).toBe(true);
     expect(archivedRecord(fetchMock.mock.calls[0]).info.winner).toBeUndefined();
+  });
+
+  it("does not upload game records in the offline development build", async () => {
+    vi.mocked(ClientEnv.env).mockReturnValue("dev" as any);
+    const server = makeServer(false);
+    server.start();
+
+    server.onMessage(winnerMsg);
+    server.endGame();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.mocked(ClientEnv.env).mockReturnValue("prod" as any);
   });
 
   it("never archives replays", async () => {
