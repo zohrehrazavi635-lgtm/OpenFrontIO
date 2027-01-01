@@ -88,6 +88,9 @@ export function registeredSite(): string | undefined {
  * Every deployed host has one and registers under its own site.
  */
 export function checkinBody(liveGames: number): CheckinBody | null {
+  // A phone-hosted LAN server is deliberately private and must never try to
+  // register itself with the public OpenFront API.
+  if (process.env.ANDROID_LAN_MODE === "1") return null;
   const host = ServerEnv.publicHost();
   if (host === undefined) return null;
   const machine = ServerEnv.machine();
