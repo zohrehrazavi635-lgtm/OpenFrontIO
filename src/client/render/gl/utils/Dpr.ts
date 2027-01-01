@@ -14,6 +14,6 @@
 export function renderDpr(): number {
   const deviceDpr = window.devicePixelRatio || 1;
   const isPhoneLayout =
-    window.matchMedia("(pointer: coarse) and (max-width: 767px)").matches;
+    (window.matchMedia?.("(pointer: coarse) and (max-width: 767px)").matches ?? false);
   return Math.min(deviceDpr, isPhoneLayout ? 1.25 : 2);
 }
