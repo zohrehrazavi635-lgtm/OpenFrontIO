@@ -69,14 +69,14 @@ const bootstrapEnd = `
 
 const headIndex = html.indexOf(headMarker) + headMarker.length;
 await write(html.slice(0, headIndex));
-await write("\\n" + bootstrapStart);
+await write("\n" + bootstrapStart);
 
 let count = 0;
 for (const file of files) {
   const rel = path.relative(root, file).split(path.sep).join("/");
   const mime = lookup(file) || "application/octet-stream";
   const base64 = fs.readFileSync(file).toString("base64");
-  if (count > 0) await write(",\\n");
+  if (count > 0) await write(",\n");
   await write(JSON.stringify("/" + rel) + ":" + JSON.stringify("data:" + mime + ";base64," + base64));
   count++;
 }
