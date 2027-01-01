@@ -11,6 +11,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { createHtmlPlugin } from "vite-plugin-html";
+import { viteSingleFile } from "vite-plugin-singlefile";
 import { configDefaults } from "vitest/config";
 import {
   buildPublicAssetManifest,
@@ -504,6 +505,7 @@ export default defineConfig(({ mode }) => {
     },
 
     plugins: [
+      ...(process.env.SINGLE_FILE === "true" ? [viteSingleFile()] : []),
       ...(!isProduction
         ? [
             serveRootPublicDir(getPublicDir(resourcesDir)),

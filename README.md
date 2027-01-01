@@ -87,6 +87,14 @@ This will:
 - Launch the game server with development settings
 - Open the game in your default browser (to disable this behavior, set `SKIP_BROWSER_OPEN=true` in your environment)
 
+### Offline single-player on PC and Android
+
+For local single-player setup on a computer or Android phone, see [Offline play](docs/Offline-Play.md). The Android phone-hosted setup remains experimental.
+
+### Android phones on the same Wi-Fi network
+
+For two phones connecting over Wi-Fi, see [Android LAN setup](docs/Android-LAN.md). To run the server directly on one Android phone (experimental), see [Android phone-hosted LAN mode](docs/Android-Phone-Host.md).
+
 ### Client Only
 
 To run just the client with hot reloading:
