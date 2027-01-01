@@ -1,9 +1,11 @@
 # Android phone-hosted LAN mode
 
 This is an experimental local-host mode for running the OpenFront Node server
-on an Android phone with a Node.js runtime (for example, Termux). The host phone
-also joins the game in its browser. Another phone on the same Wi-Fi network
-opens the host phone's address.
+on an Android phone with a Node.js runtime (for example, Termux). The server
+serves the locally built game and assets. Single-player matches use the
+browser's existing LocalServer simulation, so they do not need a public game
+server or a second device. Another phone on the same Wi-Fi network can open the
+host phone's address, but that is separate from local split-screen play.
 
 ## Requirements
 
@@ -35,9 +37,12 @@ http://192.168.1.23:3000
 ```
 
 The local server uses one worker to reduce resource use. Android LAN mode
-disables public cluster check-ins. Development mode also avoids the production
-join-verification path. The host server listens on the normal Node server
-ports, so the host phone must allow local network access.
+disables public cluster check-ins. Development builds run single-player turns
+through the in-browser LocalServer and skip the optional single-player cloud
+heartbeat and game-record upload. With the app bundle and map assets already
+built and served locally, a single-player match does not need internet access.
+The host server listens on the normal Node server ports, so the host phone must
+allow local network access.
 
 ## Important limitations
 
@@ -46,8 +51,10 @@ ports, so the host phone must allow local network access.
 - This mode has not yet been validated on a physical Android device.
 - Android battery restrictions, hotspot client isolation, memory pressure, and
   native dependency availability may prevent startup.
-- The current change disables public cluster registration, but it does not
-  prove every optional feature is offline. Public matchmaking, account login,
-  purchases, analytics, and other online services are not part of LAN play.
+- Public matchmaking, account login, purchases, online profiles, and other
+  account services remain online-only and are not needed for local single-player.
+- Local split-screen for two human players is not implemented yet. The current
+  LocalServer and game HUD are wired for one local player; split-screen needs
+  separate player input, camera, and HUD instances before it can work correctly.
 - Do not expose this development server to the public internet. It is intended
   only for trusted devices on a private local network.
