@@ -20,6 +20,7 @@ import {
   ServerMessage,
   ServerStartGameMessage,
 } from "@openfront/shared/WireSchemas";
+import { GameEnv } from "@openfront/shared/configuration/Env";
 import { ClientEnv } from "src/client/ClientEnv";
 import { z } from "zod";
 import { getApiBase } from "./Api";
@@ -167,7 +168,10 @@ export class LocalServer {
         this.endTurn();
       }
     }, 5);
-    if (!this.isReplay) {
+    // Development builds are the offline/local build used by this fork. The
+    // simulation already runs in LocalServer; presence and cloud archives are
+    // optional online services and must not be required for offline play.
+    if (!this.isReplay && ClientEnv.env() !== GameEnv.Dev) {
       this.stopHeartbeat = startSingleplayerHeartbeat(
         this.lobbyConfig.gameStartInfo.gameID,
       );
@@ -311,6 +315,9 @@ export class LocalServer {
   }
 
   private archiveGameRecord(unloading: boolean) {
+    // Offline builds keep the game entirely local. Do not attempt account/API
+    // requests to upload single-player records when running the dev LAN build.
+    if (ClientEnv.env() === GameEnv.Dev) return;
     if (this.archived || this.archiveInFlight) {
       return;
     }
