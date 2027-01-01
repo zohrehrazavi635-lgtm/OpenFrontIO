@@ -70,6 +70,8 @@ import type { ScenarioSelection } from "./scenario/ScenarioPickerPanel";
 import { lastUserMeResponse } from "./UserMeBroadcast";
 import { UsernameInput } from "./UsernameInput";
 import { UserSettings } from "./UserSettings";
+import { GameEnv } from "@openfront/shared/configuration/Env";
+import { ClientEnv } from "./ClientEnv";
 import {
   getBotsForCompactMap,
   getNationsForCompactMap,
@@ -101,6 +103,11 @@ import { openSignIn } from "./tracking/LoginTracking";
  * rare rather than routine.
  */
 export const START_PREPARE_DEADLINE_MS = 15_000;
+
+/** Development builds are the fork local/offline game mode. */
+function isOfflineBuild(): boolean {
+  return ClientEnv.env() === GameEnv.Dev;
+}
 
 /**
  * Ceiling on the portal midgame ad, deliberately far above
@@ -821,7 +828,7 @@ export class SinglePlayerModal extends BaseModal {
    */
   public async startTutorial(): Promise<void> {
     // The modal never opens on this path, so onOpen's prewarm never runs.
-    void prewarmCosmetics();
+    if (!isOfflineBuild()) void prewarmCosmetics();
     if (this.starting) return;
     await this.launch(async ({ resolvedName, cosmetics }, usernameInput) => {
       const gameID = generateSingleplayerGameID();
@@ -875,7 +882,7 @@ export class SinglePlayerModal extends BaseModal {
   public async startSoloWithGuide(): Promise<void> {
     // The modal never opens on this path, so onOpen's prewarm never runs.
     // Overlap it with the manifest load below.
-    void prewarmCosmetics();
+    if (!isOfflineBuild()) void prewarmCosmetics();
     this.resetOptions();
     // A nation count of 0 means "nations disabled"; wait for the real one.
     await this.loadNationCount();
@@ -928,7 +935,7 @@ export class SinglePlayerModal extends BaseModal {
     const save = args?.save;
     this.sharedSaveId = typeof save === "string" ? savedGameIdFrom(save) : null;
     // Saves made since the list last loaded (a game played in between).
-    void this.querySelector("saved-games-panel")?.refresh();
+    if (!isOfflineBuild()) void this.querySelector("saved-games-panel")?.refresh();
     void this.loadNationCount();
     // Opened from the scenario browser with its pick.
     const pick = browserPickFrom(args);
@@ -939,7 +946,7 @@ export class SinglePlayerModal extends BaseModal {
     // case. It does not help when the backend is unreachable: fetchCosmetics
     // deliberately does not cache a failure, so the click re-pays one bounded
     // attempt. Remembering an unreachable backend is OPE-403.
-    void prewarmCosmetics();
+    if (!isOfflineBuild()) void prewarmCosmetics();
   }
 
   private exportPresetConfig(): LobbyPresetConfig {
@@ -1409,6 +1416,10 @@ export class SinglePlayerModal extends BaseModal {
   private async resolveNameAndCosmetics(
     usernameInput: UsernameInput | null,
   ): Promise<StartPreparation> {
+    // Offline games must not wait for identity, account, or cosmetics APIs.
+    if (isOfflineBuild()) {
+      return { resolvedName: fallbackPlayerName(), cosmetics: {} };
+    }
     const nameNow = () => usernameInput?.resolvedName() ?? fallbackPlayerName();
 
     const prepared = await withDeadline(
@@ -1464,6 +1475,7 @@ export class SinglePlayerModal extends BaseModal {
    * immediately.
    */
   private awaitMidgameAd(): Promise<void> {
+    if (isOfflineBuild()) return Promise.resolve();
     return withDeadline(
       gamePortal.requestMidgameAd(),
       MIDGAME_AD_DEADLINE_MS,
