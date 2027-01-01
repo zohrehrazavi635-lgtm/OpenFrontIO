@@ -87,6 +87,10 @@ This will:
 - Launch the game server with development settings
 - Open the game in your default browser (to disable this behavior, set `SKIP_BROWSER_OPEN=true` in your environment)
 
+### Android phones on the same Wi-Fi network
+
+For a two-phone local-network development session, see [Android LAN setup](docs/Android-LAN.md). The computer runs the local development server and both phones connect to it over Wi-Fi.
+
 ### Client Only
 
 To run just the client with hot reloading:
