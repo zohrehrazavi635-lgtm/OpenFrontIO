@@ -9,7 +9,7 @@ if [[ -z "${LAN_HOST:-}" ]]; then
   exit 1
 fi
 
-if [[ ! "$LAN_HOST" =~ ^[0-9]{1,3}(\\.[0-9]{1,3}){3}$ ]]; then
+if [[ ! "$LAN_HOST" =~ ^[0-9]{1,3}([.][0-9]{1,3}){3}$ ]]; then
   echo "LAN_HOST must be an IPv4 address."
   exit 1
 fi
